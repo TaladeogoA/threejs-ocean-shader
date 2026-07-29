@@ -8,6 +8,9 @@ uniform float uSmallWavesSpeed;
 uniform int uSmallIterations;
 
 varying float vElevation;
+varying float vFoamNoise;
+varying vec2 vUv;
+
 
 // Classic Perlin 3D Noise 
 // by Stefan Gustavson
@@ -109,10 +112,14 @@ void main() {
     modelPosition.y += elevation;
 
 
-    vec4 viewPosition = viewMatrix * modelPosition;
-    vec4 projectedPosition = projectionMatrix * viewPosition;
+    vec4 mvPosition = viewMatrix * modelPosition;
+    vec4 projectedPosition = projectionMatrix * mvPosition;
 
     gl_Position = projectedPosition;
 
     vElevation = elevation;
+
+    // Extra noise layer, used only to break up the foam edge
+    vFoamNoise = cnoise(vec3(modelPosition.xz * uSmallWavesFrequency * 2.0, uTime * uSmallWavesSpeed));
+    vUv = uv;
 }
